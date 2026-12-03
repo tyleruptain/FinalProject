@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Settings · CampFlow{% endblock %}
+
+{% block content %}
+<h1>Settings</h1>
+<p class="subtitle">Tell CampFlow where your camp is so weather checks use the right forecast.</p>
+
+<section class="card">
+    <h2>Camp location</h2>
+    <p>Current location: <strong>{{ location or 'not set yet' }}</strong></p>
+
+    <div id="form-errors" class="alert alert-error" hidden></div>
+
+    <form id="settings-form" method="POST" action="{{ url_for('settings') }}" novalidate>
+        <div class="form-grid">
+            <label>City, state, country
+                <input type="text" id="settings-location" name="location" value="{{ form_data.get('location', location or '') }}" maxlength="80" placeholder="Auburn,AL,US">
+            </label>
+        </div>
+        <p class="status-text">For U.S. cities, use City,StateCode,US. Other countries: City,CountryCode (for example London,GB).</p>
+        <button type="submit" class="btn">Save location</button>
+    </form>
+</section>
+{% endblock %}

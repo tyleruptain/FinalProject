@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Campers · CampFlow{% endblock %}
+
+{% block content %}
+<h1>Campers</h1>
+<p class="subtitle">Register campers and track payments.</p>
+
+<section class="card">
+    <h2>Register a camper</h2>
+
+    <div id="form-errors" class="alert alert-error" hidden></div>
+
+    <form id="camper-form" method="POST" action="{{ url_for('campers') }}" novalidate>
+        <div class="form-grid">
+            <label>Camper name
+                <input type="text" id="camper-name" name="name" value="{{ form_data.get('name', '') }}" maxlength="80">
+            </label>
+            <label>Age
+                <input type="number" id="camper-age" name="age" value="{{ form_data.get('age', '') }}">
+            </label>
+            <label>Guardian email
+                <input type="email" id="camper-email" name="guardian_email" value="{{ form_data.get('guardian_email', '') }}">
+            </label>
+            <label>Camp fee ($)
+                <input type="number" id="camper-fee" name="fee" step="0.01" value="{{ form_data.get('fee', '275') }}">
+            </label>
+        </div>
+        <button type="submit" class="btn">Register camper</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>All campers ({{ campers|length }})</h2>
+    {% if campers %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Age</th><th>Guardian email</th><th>Fee</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for c in campers %}
+                <tr>
+                    <td>{{ c.name }}</td>
+                    <td>{{ c.age }}</td>
+                    <td>{{ c.guardian_email }}</td>
+                    <td>{{ c.fee|money }}</td>
+                    <td>
+                        {% if c.paid %}
+                            <span class="badge badge-paid">Paid</span>
+                        {% else %}
+                            <span class="badge badge-unpaid">Unpaid</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not c.paid %}
+                        <form method="POST" action="{{ url_for('camper_paid', camper_id=c.id) }}">
+                            <button type="submit" class="btn btn-small">Mark paid</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty">No campers registered yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

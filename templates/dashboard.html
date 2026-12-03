@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · CampFlow{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<p class="subtitle">Your camp at a glance.</p>
+
+<section class="stat-grid">
+    <div class="card stat">
+        <span class="stat-label">Campers enrolled</span>
+        <span class="stat-value">{{ camper_count }}</span>
+    </div>
+    <div class="card stat">
+        <span class="stat-label">Revenue collected</span>
+        <span class="stat-value">{{ finances.collected|money }}</span>
+    </div>
+    <div class="card stat">
+        <span class="stat-label">Payments pending</span>
+        <span class="stat-value">{{ finances.pending|money }}</span>
+    </div>
+    <div class="card stat">
+        <span class="stat-label">Total expenses</span>
+        <span class="stat-value">{{ finances.total_expenses|money }}</span>
+    </div>
+    <div class="card stat {{ 'positive' if finances.projected_profit >= 0 else 'negative' }}">
+        <span class="stat-label">Projected profit</span>
+        <span class="stat-value">{{ finances.projected_profit|money }}</span>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Upcoming activities</h2>
+    {% if upcoming %}
+    <ul class="activity-list">
+        {% for a in upcoming %}
+        <li>
+            <div>
+                <strong>{{ a.name }}</strong>
+                <span class="meta">{{ a.date }} · {{ a.start_time }}–{{ a.end_time }} · {{ a.location }}</span>
+            </div>
+            {% if a.is_outdoor %}
+                <span class="badge badge-outdoor">Outdoor</span>
+            {% else %}
+                <span class="badge">Indoor</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+        <p class="empty">No upcoming activities yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

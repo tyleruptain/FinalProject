@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Budget · CampFlow{% endblock %}
+
+{% block content %}
+<h1>Budget</h1>
+<p class="subtitle">Revenue, expenses, and projected profit.</p>
+
+<section class="stat-grid">
+    <div class="card stat">
+        <span class="stat-label">Revenue collected</span>
+        <span class="stat-value">{{ finances.collected|money }}</span>
+    </div>
+    <div class="card stat">
+        <span class="stat-label">Payments pending</span>
+        <span class="stat-value">{{ finances.pending|money }}</span>
+    </div>
+    <div class="card stat">
+        <span class="stat-label">Total expenses</span>
+        <span class="stat-value">{{ finances.total_expenses|money }}</span>
+    </div>
+    <div class="card stat {{ 'positive' if finances.projected_profit >= 0 else 'negative' }}">
+        <span class="stat-label">Projected profit</span>
+        <span class="stat-value">{{ finances.projected_profit|money }}</span>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Log an expense</h2>
+
+    <div id="form-errors" class="alert alert-error" hidden></div>
+
+    <form id="expense-form" method="POST" action="{{ url_for('budget') }}" novalidate>
+        <div class="form-grid">
+            <label>Description
+                <input type="text" id="expense-description" name="description" value="{{ form_data.get('description', '') }}" maxlength="100">
+            </label>
+            <label>Category
+                <select id="expense-category" name="category">
+                    {% for c in categories %}
+                    <option value="{{ c }}" {% if form_data.get('category') == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Amount ($)
+                <input type="number" id="expense-amount" name="amount" step="0.01" value="{{ form_data.get('amount', '') }}">
+            </label>
+            <label>Date
+                <input type="date" id="expense-date" name="date" value="{{ form_data.get('date', today) }}">
+            </label>
+        </div>
+        <button type="submit" class="btn">Log expense</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Spending by category</h2>
+    {% if breakdown %}
+        {% for row in breakdown %}
+        <div class="bar-row">
+            <div class="bar-label">
+                <span>{{ row.category }}</span>
+                <span>{{ row.amount|money }} ({{ row.percent }}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: {{ row.percent }}%"></div></div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty">No expenses logged yet.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>All expenses ({{ expenses|length }})</h2>
+    {% if expenses %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr>
+            </thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr>
+                    <td>{{ e.date }}</td>
+                    <td>{{ e.description }}</td>
+                    <td>{{ e.category }}</td>
+                    <td>{{ e.amount|money }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty">No expenses logged yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

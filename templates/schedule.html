@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Schedule · CampFlow{% endblock %}
+
+{% block content %}
+<h1>Schedule</h1>
+<p class="subtitle">Plan activities. CampFlow blocks double-booked locations and checks the weather.</p>
+<p class="status-text">Weather location: <strong>{{ location or 'not set' }}</strong> · <a href="{{ url_for('settings') }}">change</a></p>
+
+<section class="card">
+    <h2>Add an activity</h2>
+
+    <div id="form-errors" class="alert alert-error" hidden></div>
+
+    <form id="activity-form" method="POST" action="{{ url_for('schedule') }}" novalidate>
+        <div class="form-grid">
+            <label>Activity name
+                <input type="text" id="activity-name" name="name" value="{{ form_data.get('name', '') }}" maxlength="80">
+            </label>
+            <label>Date
+                <input type="date" id="activity-date" name="date" value="{{ form_data.get('date', today) }}">
+            </label>
+            <label>Start time
+                <input type="time" id="activity-start" name="start_time" value="{{ form_data.get('start_time', '') }}">
+            </label>
+            <label>End time
+                <input type="time" id="activity-end" name="end_time" value="{{ form_data.get('end_time', '') }}">
+            </label>
+            <label>Location
+                <input type="text" id="activity-location" name="location" list="location-options" value="{{ form_data.get('location', '') }}" maxlength="60">
+                <datalist id="location-options">
+                    {% for place in locations %}
+                    <option value="{{ place }}">
+                    {% endfor %}
+                </datalist>
+            </label>
+            <label class="checkbox">
+                <input type="checkbox" id="activity-outdoor" name="is_outdoor" {% if form_data.get('is_outdoor') %}checked{% endif %}>
+                Outdoor activity
+            </label>
+        </div>
+        <button type="submit" class="btn">Add to schedule</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>All activities ({{ activities|length }})</h2>
+    {% if activities %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Date</th><th>Time</th><th>Activity</th><th>Location</th><th>Type</th><th>Weather</th></tr>
+            </thead>
+            <tbody>
+                {% for a in activities %}
+                <tr>
+                    <td>{{ a.date }}</td>
+                    <td>{{ a.start_time }}–{{ a.end_time }}</td>
+                    <td>{{ a.name }}</td>
+                    <td>{{ a.location }}</td>
+                    <td>
+                        {% if a.is_outdoor %}
+                            <span class="badge badge-outdoor">Outdoor</span>
+                        {% else %}
+                            <span class="badge">Indoor</span>
+                        {% endif %}
+                    </td>
+                    <td class="weather-cell">
+                        {% if a.is_outdoor %}
+                            <button type="button" class="btn btn-small weather-btn" data-activity-id="{{ a.id }}">Check weather</button>
+                            <div class="weather-result" id="weather-{{ a.id }}">{{ a.weather_note or '' }}</div>
+                            <button type="button" class="btn btn-small btn-secondary notice-btn" data-activity-id="{{ a.id }}" {% if not a.weather_note %}hidden{% endif %}>Draft parent notice</button>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty">No activities scheduled yet.</p>
+    {% endif %}
+</section>
+
+<section class="card" id="notice-card" hidden>
+    <h2>Parent notice draft</h2>
+    <p class="status-text" id="notice-status"></p>
+    <textarea id="notice-text" rows="8" aria-label="Parent notice draft"></textarea>
+    <div class="notice-actions">
+        <button type="button" class="btn" id="copy-notice">Copy to clipboard</button>
+    </div>
+</section>
+{% endblock %}
